@@ -1,0 +1,7 @@
+# Keep build context small + reproducible: never ship local build output,
+# IDE cruft, or a local SQLite file into the image.
+bin/
+obj/
+*.user
+*.db
+.vs/

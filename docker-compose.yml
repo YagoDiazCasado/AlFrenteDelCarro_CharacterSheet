@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------------------
+# docker-compose.yml
+# Orchestrates the RPG Character Sheet stack for local LAN deployment.
+#   backend  : .NET 8 REST API, SQLite file on the `rpgdata` named volume.
+#   frontend : nginx serving the SPA and proxying /api -> backend.
+# Note: SQLite is file-based, so there is no separate DB *server* container;
+# the DB lives on a volume mounted into the backend (see plan / README).
+# Bring up:  docker compose up --build
+# ---------------------------------------------------------------------------
+services:
+  backend:
+    build: ./backend
+    container_name: rpg-backend
+    restart: unless-stopped
+    environment:
+      # Point EF Core at the mounted volume.
+      - ConnectionStrings__Default=Data Source=/data/rpg.db
+    volumes:
+      - rpgdata:/data
+    ports:
+      - "8080:8080"   # direct API access (LAN + debugging)
+
+  frontend:
+    build: ./frontend
+    container_name: rpg-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8088:80"     # open http://<host-LAN-IP>:8088 from any device
+
+volumes:
+  rpgdata:

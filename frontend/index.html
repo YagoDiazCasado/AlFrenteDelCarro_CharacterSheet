@@ -1,0 +1,370 @@
+<!--
+  index.html
+  Single-page shell for the "Al Frente del Carro" RPG character sheet.
+  One <section> per view: players / characters / sheet / inventory /
+  skills. The Hoja, Inventario and Habilidades views are container-driven:
+  HTML declares the layout slots; JS (dom-utils + views) fills them.
+  All ids/classes MUST match the IDS/CLASSES maps in js/store.js.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Al Frente del Carro — Hoja de Personaje</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <!-- Hidden SVG filters: hand-drawn ink wobble for frames. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ink-rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.014" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div id="intro-overlay">
+    <div class="intro__logo">Al Frente del Carro</div>
+    <div class="intro__sub">desplegando el pergamino…</div>
+  </div>
+
+  <div id="app">
+    <!-- Floating menu toggle (mobile only; zero permanent footprint) -->
+    <button id="nav-toggle" type="button" class="nav-toggle" title="Menú" aria-label="Menú">☰</button>
+    <!-- Dedicated settings toggle, isolated from the nav bar (mobile only). -->
+    <button id="settings-fab" type="button" class="settings-fab" title="Ajustes" aria-label="Ajustes">⚙️</button>
+    <!-- Tap-catcher to close the drawer (mobile) -->
+    <div id="nav-scrim" class="nav-scrim"></div>
+
+    <!-- Sidebar navigation (data-view + nav__btn kept for app.wireNav) -->
+    <aside id="sidebar">
+      <div class="brand">Al Frente<br>del Carro</div>
+      <nav id="main-nav">
+        <button class="nav__btn" data-view="players" type="button"><span class="nav__ico">🐪</span><span class="nav__label">Caravanas</span></button>
+        <button class="nav__btn" data-view="character" type="button"><span class="nav__ico">🛡️</span><span class="nav__label">Personajes</span></button>
+        <button class="nav__btn" data-view="sheet" type="button"><span class="nav__ico">📜</span><span class="nav__label">Hoja</span></button>
+        <button class="nav__btn" data-view="inventory" type="button"><span class="nav__ico">🎒</span><span class="nav__label">Inventario</span></button>
+        <button class="nav__btn" data-view="skills" type="button"><span class="nav__ico">✨</span><span class="nav__label">Habilidades</span></button>
+        <button class="nav__btn" data-view="map" type="button"><span class="nav__ico">🗺️</span><span class="nav__label">Mapa</span></button>
+        <button class="nav__btn" data-view="rules" type="button"><span class="nav__ico">⚔️</span><span class="nav__label">Reglas</span></button>
+      </nav>
+      <div class="sidebar__foot">
+        <button id="settings-btn" type="button" class="icon-btn" title="Ajustes"><span class="nav__ico">⚙️</span><span class="nav__label">Ajustes</span></button>
+      </div>
+    </aside>
+
+    <!-- Settings dropdown panel -->
+    <div id="settings-panel" class="settings-panel is-hidden">
+      <h3>Ajustes</h3>
+      <label class="field"><span class="field__label">Tema</span>
+        <select id="settings-theme-select"></select></label>
+      <label class="field"><span class="field__label">Acento</span>
+        <select id="settings-palette-select"></select></label>
+      <button id="settings-side-toggle" type="button" class="mini">Sidebar: izquierda ⇄ derecha</button>
+    </div>
+
+    <main>
+      <!-- ===== Caravanas (Players) — a caravan owns multiple character sheets ===== -->
+      <section id="view-players" class="view">
+        <h2>Caravanas</h2>
+        <form id="player-form" class="inline-form">
+          <input id="player-name-input" placeholder="Nombre de la caravana" autocomplete="off" />
+          <button type="submit">Añadir caravana</button>
+        </form>
+        <div id="player-list" class="card-grid"></div>
+      </section>
+
+      <!-- ===== Characters ===== -->
+      <section id="view-character" class="view is-hidden">
+        <div class="char-view-head">
+          <h2 id="character-title">Personajes</h2>
+          <p id="player-subtitle" class="view-subtitle"></p>
+          <div class="char-actions-row">
+            <form id="character-form" class="inline-form">
+              <input id="character-name-input" placeholder="Nombre del personaje" autocomplete="off" />
+              <select id="character-sangre-select" title="Sangre"></select>
+              <select id="character-raza-select" title="Raza"></select>
+              <select id="character-fe-select" title="Fe"></select>
+              <select id="character-palette-select" title="Paleta"></select>
+              <button type="submit">Crear personaje</button>
+            </form>
+            <form id="enemy-form" class="inline-form enemy-form">
+              <span class="field__label enemy-form__label">⚔️ Enemigo</span>
+              <label class="field field--inline"><span class="field__label">Nv.</span>
+                <input id="enemy-level-input" type="number" min="1" max="30" value="3" style="width:52px" /></label>
+              <select id="enemy-raza-select" title="Raza"></select>
+              <button type="submit" class="mini">Generar</button>
+            </form>
+          </div>
+        </div>
+
+        <input id="char-search" type="search" placeholder="Buscar personaje…" autocomplete="off" class="char-search" />
+        <div id="character-list" class="card-grid"></div>
+      </section>
+
+      <!-- ===== Sheet — drag-and-drop dashboard (2-column, per-character layout) ===== -->
+      <section id="view-sheet" class="view is-hidden">
+        <div class="dash-grid" id="sheet-dash">
+
+          <!-- LEFT COLUMN (default: identity · bars · vitals · stats) -->
+          <div class="dash-col" id="dash-col-left" data-col="left">
+
+            <!-- Panel: Identidad + Imagen (fusionados) -->
+            <div class="dash-panel" id="dash-identity" data-panel="identity">
+              <div class="drag-handle">
+                <span class="drag-dots">⠿</span>
+                <span class="drag-label">Identidad</span>
+                <button class="panel-toggle" type="button" aria-label="Colapsar panel" title="Colapsar / Expandir">▾</button>
+              </div>
+              <div class="panel-body identity-portrait-body">
+                <div class="identity-portrait-layout">
+                  <div class="portrait-side">
+                    <div id="portrait-dropzone" class="dropzone" title="Arrastra una imagen aquí"></div>
+                  </div>
+                  <div class="identity-side">
+                    <div id="sheet-top" class="sheet-top"></div>
+                    <div id="sheet-levels" class="sheet-levels"></div>
+                    <div id="weight-btn-slot"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Progreso (Locura + XP) -->
+            <div class="dash-panel" id="dash-bars" data-panel="bars">
+              <div class="drag-handle">
+                <span class="drag-dots">⠿</span>
+                <span class="drag-label">Progreso</span>
+                <button class="panel-toggle" type="button" aria-label="Colapsar panel" title="Colapsar / Expandir">▾</button>
+              </div>
+              <div class="panel-body">
+                <div class="bars-row">
+                  <div id="locura-bar" class="bar-cell"></div>
+                  <div id="xp-bar" class="bar-cell"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Vitalidad (HP + Sangre) -->
+            <div class="dash-panel" id="dash-vitals" data-panel="vitals">
+              <div class="drag-handle">
+                <span class="drag-dots">⠿</span>
+                <span class="drag-label">Vitalidad</span>
+                <button class="panel-toggle" type="button" aria-label="Colapsar panel" title="Colapsar / Expandir">▾</button>
+              </div>
+              <div class="panel-body vitals-left">
+                <div id="hp-bar" class="bar-cell"></div>
+                <div id="blood-bar" class="bar-cell"></div>
+              </div>
+            </div>
+
+            <!-- Panel: Estadísticas -->
+            <div class="dash-panel" id="dash-stats" data-panel="stats">
+              <div class="drag-handle">
+                <span class="drag-dots">⠿</span>
+                <span class="drag-label">Estadísticas</span>
+                <button class="panel-toggle" type="button" aria-label="Colapsar panel" title="Colapsar / Expandir">▾</button>
+              </div>
+              <div class="panel-body">
+                <div id="sheet-left" class="sheet-stats"></div>
+              </div>
+            </div>
+
+          </div><!-- /dash-col-left -->
+
+          <!-- RIGHT COLUMN (default: portrait · gear) -->
+          <div class="dash-col" id="dash-col-right" data-col="right">
+
+            <!-- Panel: Equipo y Derivados -->
+            <div class="dash-panel" id="dash-gear" data-panel="gear">
+              <div class="drag-handle">
+                <span class="drag-dots">⠿</span>
+                <span class="drag-label">Equipo y Derivados</span>
+                <button class="panel-toggle" type="button" aria-label="Colapsar panel" title="Colapsar / Expandir">▾</button>
+              </div>
+              <div class="panel-body">
+                <div id="sheet-right" class="sheet-col sheet-gear"></div>
+              </div>
+            </div>
+
+          </div><!-- /dash-col-right -->
+
+        </div><!-- /dash-grid -->
+      </section>
+
+      <!-- ===== Inventory ===== -->
+      <!-- Add-forms live in popup modals (compact); each panel exposes a "+".
+           Weapons/armor cards drag into the Comodín vault and back. -->
+      <section id="view-inventory" class="view is-hidden">
+        <div class="inv-head">
+          <h2>Inventario y Equipo</h2>
+          <form id="inv-settings-form" class="inline-form">
+            <label class="field field--inline"><span class="field__label">Espacio (L)</span>
+              <input id="inv-espacio-input" type="number" step="0.1" class="field__input" /></label>
+            <label class="field field--inline"><span class="field__label">Mochila</span>
+              <input id="inv-backpack-name-input" placeholder="Nombre mochila" autocomplete="off" /></label>
+            <button type="submit">Guardar ajustes</button>
+          </form>
+        </div>
+
+        <div id="inv-summary" class="points-banner"></div>
+
+        <div class="inv-grid">
+          <div class="panel inv-drop" id="backpack-panel">
+            <div class="panel__head"><h3 id="backpack-title">Mochila</h3>
+              <button type="button" class="add-btn" data-add="backpack" title="Añadir objeto a la mochila">+</button></div>
+            <div id="backpack-list" class="list dropzone-list"></div>
+          </div>
+          <div class="panel inv-drop" id="comodin-panel">
+            <div class="panel__head"><h3>Comodín <span class="muted">(peso infinito)</span></h3>
+              <button type="button" class="add-btn" data-add="comodin" title="Añadir objeto al comodín">+</button></div>
+            <div id="comodin-list" class="list dropzone-list"></div>
+          </div>
+        </div>
+
+        <div class="panel gear-drop" id="equip-panel" data-gear="equip">
+          <div class="panel__head"><h3>Armadura (slots)</h3>
+            <button type="button" class="add-btn" data-add="equip" title="Añadir armadura">+</button></div>
+          <div id="equip-list" class="list"></div>
+        </div>
+
+        <div class="panel gear-drop" id="weapon-panel" data-gear="weapon">
+          <div class="panel__head"><h3>Armas</h3>
+            <button type="button" class="add-btn" data-add="weapon" title="Añadir arma">+</button></div>
+          <div id="weapon-list" class="list"></div>
+        </div>
+
+        <!-- ===== Add-item popup modals (inputs identical to old panels) ===== -->
+        <div class="modal-scrim is-hidden" id="modal-scrim"></div>
+
+        <div class="modal is-hidden" id="inv-item-modal" role="dialog" aria-modal="true">
+          <div class="modal__head"><h3 id="inv-item-modal-title">Añadir objeto</h3>
+            <button type="button" class="modal__close" data-close title="Cerrar">✕</button></div>
+          <form id="inv-form" class="modal__form">
+            <input id="inv-name-input" placeholder="Objeto" autocomplete="off" />
+            <input id="inv-desc-input" placeholder="Descripción" autocomplete="off" title="Descripción" />
+            <input id="inv-qty-input" type="number" step="1" value="1" title="Cantidad" />
+            <input id="inv-weight-input" type="number" step="0.1" placeholder="Peso kg" title="Peso" />
+            <select id="inv-target-select" title="Destino"></select>
+            <button type="submit">Añadir</button>
+          </form>
+        </div>
+
+        <div class="modal is-hidden" id="equip-modal" role="dialog" aria-modal="true">
+          <div class="modal__head"><h3>Añadir armadura</h3>
+            <button type="button" class="modal__close" data-close title="Cerrar">✕</button></div>
+          <form id="equip-form" class="modal__form">
+            <select id="equip-slot-select" title="Slot"></select>
+            <input id="equip-name-input" placeholder="Prenda" autocomplete="off" />
+            <input id="equip-desc-input" placeholder="Descripción" autocomplete="off" title="Descripción" />
+            <input id="equip-weight-input" type="number" step="0.1" placeholder="Peso kg" title="Peso" />
+            <input id="equip-armor-input" type="number" step="0.5" placeholder="Armadura" title="Armadura" />
+            <button type="submit">Equipar</button>
+          </form>
+        </div>
+
+        <div class="modal is-hidden" id="weapon-modal" role="dialog" aria-modal="true">
+          <div class="modal__head"><h3>Añadir arma</h3>
+            <button type="button" class="modal__close" data-close title="Cerrar">✕</button></div>
+          <form id="weapon-form" class="modal__form">
+            <select id="weapon-slot-select" title="Slot"></select>
+            <input id="weapon-name-input" placeholder="Arma" autocomplete="off" />
+            <input id="weapon-desc-input" placeholder="Descripción" autocomplete="off" title="Descripción" />
+            <input id="weapon-dmg-input" type="number" step="0.5" placeholder="Daño arma" title="Daño arma" />
+            <button type="submit">Equipar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== Skills (3 panels side by side) ===== -->
+      <section id="view-skills" class="view is-hidden">
+        <div class="skills-head">
+          <h2>Árboles de Habilidad</h2>
+          <label class="field field--inline"><span class="field__label">Cambiar Fe</span>
+            <select id="skill-faith-select" title="Fe"></select></label>
+        </div>
+        <p class="muted">Las 3 ramas comparten nivel: cada Nivel Espíritu desbloquea un slot en cada árbol. Al cambiar de Fe, las habilidades anteriores se conservan y las nuevas continúan desde el último nivel elegido.</p>
+
+        <div id="skill-panels" class="skill-panels"></div>
+
+        <details class="fold">
+          <summary>Editor de catálogo (DM)</summary>
+          <div class="fold__body">
+          <form id="catalog-form" class="inline-form">
+            <select id="catalog-cat-select" title="Árbol al que pertenece el nodo"></select>
+            <input id="catalog-level-input" type="number" min="1" max="15" value="1" title="Nivel (1-15)" />
+            <select id="catalog-option-select" title="Opción A o B"></select>
+            <input id="catalog-name-input" placeholder="Nombre habilidad" autocomplete="off" title="Nombre de la habilidad" />
+            <input id="catalog-desc-input" placeholder="Descripción" autocomplete="off" title="Descripción (tooltip)" />
+            <button type="submit">Guardar nodo</button>
+          </form>
+          </div>
+        </details>
+
+        <details class="fold">
+          <summary>Oraciones <span id="skill-oracion-count" class="muted"></span></summary>
+          <div class="fold__body">
+          <form id="skill-oracion-form" class="inline-form">
+            <input id="skill-oracion-name-input" placeholder="Nombre de la oración" autocomplete="off" title="Nombre de la oración" />
+            <input id="skill-oracion-efecto-input" placeholder="Efecto" autocomplete="off" title="Efecto del rezo" />
+            <button type="submit">Añadir oración</button>
+          </form>
+          <div id="skill-oracion-list" class="list"></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ===== Mapas (a Caravan owns many; multi-map CRUD) ===== -->
+      <section id="view-map" class="view is-hidden">
+        <div class="map-head">
+          <h2>Mapas de la Caravana</h2>
+          <form id="map-create-form" class="inline-form">
+            <input id="map-name-input" placeholder="Nombre del mapa" autocomplete="off" />
+            <button type="submit">+ Nuevo mapa</button>
+          </form>
+        </div>
+
+        <div id="map-tabs" class="map-tabs"></div>
+
+        <div id="map-toolbar" class="map-toolbar is-hidden">
+          <form id="map-settings-form" class="inline-form">
+            <label class="field field--inline"><span class="field__label">Nombre</span>
+              <input id="map-rename-input" autocomplete="off" /></label>
+            <label class="field field--inline"><span class="field__label">Cols</span>
+              <input id="map-cols-input" type="number" min="1" max="60" step="1" /></label>
+            <label class="field field--inline"><span class="field__label">Filas</span>
+              <input id="map-rows-input" type="number" min="1" max="60" step="1" /></label>
+            <button type="submit">Guardar</button>
+            <button type="button" id="map-bg-btn" class="mini">Fondo…</button>
+            <button type="button" id="map-bg-clear" class="mini del">Quitar fondo</button>
+            <button type="button" id="map-delete-btn" class="mini del">Borrar mapa</button>
+          </form>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map-stage" class="map-stage"></div>
+        </div>
+        <div id="map-roster" class="map-roster"></div>
+
+        <input id="map-bg-file" type="file" accept="image/*" hidden />
+        <input id="map-token-file" type="file" accept="image/*" hidden />
+      </section>
+
+      <!-- ===== Rules ===== -->
+      <section id="view-rules" class="view is-hidden">
+        <h2>Reglas</h2>
+        <p class="muted">Episodios/entradas editables. Añade título y contenido; edita o borra cualquiera.</p>
+        <form id="rule-form" class="inline-form">
+          <input id="rule-title-input" placeholder="Título de la entrada" autocomplete="off" title="Título" />
+          <input id="rule-content-input" placeholder="Contenido" autocomplete="off" title="Texto de la regla" />
+          <button type="submit">Añadir entrada</button>
+        </form>
+        <div id="rules-list" class="rules-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
