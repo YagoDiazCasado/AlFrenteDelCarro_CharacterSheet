@@ -12,7 +12,7 @@ System ported from the Excel model `AL FRENTE DEL CARRO.xlsx`
 > paso a paso (Docker y modo manual) en español.
 
 ## Stack
-- **Frontend:** HTML5 + CSS3 (themeable via CSS vars) + Vanilla JS (ES modules), served by nginx.
+- **Frontend:** React 18 + Vite SPA (`frontend-react/`), built to static assets and served by nginx. Themeable via CSS vars (design system carried over verbatim from the original vanilla build).
 - **Backend:** C# .NET 8 REST API (controllers + EF Core).
 - **DB:** SQLite (file on a Docker named volume).
 - **Deploy:** Docker Compose.
@@ -22,16 +22,19 @@ System ported from the Excel model `AL FRENTE DEL CARRO.xlsx`
 frontend (nginx :8088)  --/api proxy-->  backend (.NET :8080)  --EF Core-->  SQLite (/data/rpg.db on volume)
 ```
 
-### Frontend module rules (strict separation)
-| File | Responsibility |
+### Frontend module layout (`frontend-react/src/`)
+| Path | Responsibility |
 |------|----------------|
-| `js/store.js` | Single source of truth: `API_BASE`, `IDS`, `CLASSES`, `VIEWS`, `PALETTES`, `state`. No DOM, no fetch. |
-| `js/service.js` | Fetch wrappers to the API only. No DOM. |
-| `js/dom-utils.js` | DOM mutation + animations only. No fetch. |
-| `js/views/*.js` | One controller per `<section>`; orchestrates service → state → dom-utils. |
-| `js/app.js` | Bootstrap + router + intro trigger. |
+| `state/constants.js` | Domain constants (`VIEWS`, `PALETTES`, `STAT_GROUPS`, …). No DOM, no fetch. |
+| `api/client.js` | `fetch` wrappers to the API only. |
+| `state/AppContext.jsx` | Shared state (`useReducer` + `patch`) + flash toast; `useApp()` hook. |
+| `state/useSettings.js` | Theme / palette / sidebar side (applied to `<html>`, persisted). |
+| `App.jsx` | Shell: nav, view router, nav lock, intro, settings. |
+| `views/*.jsx` | One component per view. |
+| `ui/*.jsx` | Shared widgets (`CardList`, `Bar`, `StatWidgets`). |
+| `styles/` | `theme.css` + `main.css` (design tokens + structure). |
 
-Every source file starts with a block comment stating its purpose.
+Every source file starts with a block comment stating its purpose. See [`CLAUDE.md`](CLAUDE.md) for the full architecture notes.
 
 ## Run
 ```bash

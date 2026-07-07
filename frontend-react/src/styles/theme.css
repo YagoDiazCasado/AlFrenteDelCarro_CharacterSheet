@@ -1,0 +1,189 @@
+/*
+ * theme.css
+ * THEME TOKENS + FONTS for "Al Frente del Carro".
+ * Themes: notebook (default), clean, clean-frio, clean-tierra, clean-noche, clean-alto.
+ * Palette swapping at runtime overwrites --accent/--accent-2 only
+ * (dom-utils.applyPalette + PALETTES in store.js).
+ * Structural/layout rules live in main.css.
+ */
+
+/* --- Local fonts (OFL, bundled → works offline on LAN) --- */
+@font-face {
+  font-family: "AFC Title"; src: url("../fonts/title.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "AFC Hand"; src: url("../fonts/hand.woff2") format("woff2");
+  font-weight: 600; font-display: swap;
+}
+@font-face {
+  font-family: "AFC Body"; src: url("../fonts/body.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "AFC Body"; src: url("../fonts/body-italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face { font-family: "Caudex"; src: url("../fonts/caudex.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Caudex"; src: url("../fonts/caudex-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Caudex"; src: url("../fonts/caudex-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+/* =====================================================================
+   DEFAULT · Cuaderno (ink on parchment)
+   ===================================================================== */
+:root {
+  --bg:      #ece0c4;
+  --bg-2:    #ddd0a8;
+  --panel:   #f4ebd8;
+  --panel-2: #e8d8b6;
+  --ink:     #2a2018;
+  --text:    #2a2018;
+  --accent:  #8a3324;
+  --accent-2: #a8842c;
+  --danger:  #9c2b1c;
+
+  --muted:       rgba(42, 32, 24, 0.58);
+  --border:      rgba(42, 32, 24, 0.52);
+  --border-soft: rgba(42, 32, 24, 0.28);
+
+  --font-title: "AFC Title", "Trajan Pro", Georgia, serif;
+  --font-hand:  "Caudex", "Segoe UI", Georgia, serif;
+  --font-body:  "Caudex", "AFC Body", Georgia, serif;
+
+  /* Sketch style: flat corners, wobble comes from the --wobble filter, not the radius. */
+  --frame-radius: 7px;
+  --blob-1: 7px;
+  --blob-2: 5px;
+  --blob-3: 999px;
+  --panel-blur: 0px;
+  --shadow-hard: 3px 4px 0 var(--ink);
+  --texture: var(--paper-noise);
+  --wobble: url(#ink-rough);
+
+  --radius: 7px;
+  --radius-sm: 4px;
+  --gap: 16px;
+
+  --t-fast: 130ms;
+  --t-med:  260ms;
+  --ease:        cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out:    cubic-bezier(0.16, 1, 0.30, 1);
+
+  /* Flat ink-line suite — no gloss, no dents, just pen-drawn offsets. */
+  --clay-hi: transparent;
+  --shadow-raised: 2px 3px 0 var(--ink);
+  --shadow-inset: none;
+  --shadow-float: 3px 4px 0 var(--ink), 0 10px 24px rgba(0,0,0,0.18);
+
+  --glow: 0 0 0 2px var(--accent);
+
+  --paper-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.30  0 0 0 0 0.29  0 0 0 0 0.27  0 0 0 0.045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Clean family: flatten the radii further still (crisp paper, no blobs). */
+:root[data-theme^="clean"] {
+  --blob-1: 12px;
+  --blob-2: 12px;
+  --blob-3: 999px;
+  --clay-hi: rgba(255,255,255,0);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --wobble: url(#ink-rough);
+}
+
+/* =====================================================================
+   CLEAN · Bright paper, generous white space, minimal borders
+   ===================================================================== */
+:root[data-theme="clean"] {
+  --bg:      #faf6ef;
+  --bg-2:    #f0e8d8;
+  --panel:   #ffffff;
+  --panel-2: #f5f0e8;
+  --ink:     #1a1008;
+  --text:    #1a1008;
+  --accent:  #9c2215;
+  --accent-2: #b87a14;
+  --danger:   #d42020;
+
+  --muted:       rgba(26, 16, 8, 0.50);
+  --border:      rgba(26, 16, 8, 0.13);
+  --border-soft: rgba(26, 16, 8, 0.07);
+
+  --font-title: "AFC Title", Georgia, serif;
+  --font-hand:  "Caudex", Georgia, serif;
+  --font-body:  "Caudex", Georgia, serif;
+
+  --frame-radius: 10px;
+  --panel-blur: 0px;
+  --shadow-hard: 0 2px 8px rgba(0,0,0,0.08);
+  --texture: none;
+
+  --shadow-raised: 0 1px 4px rgba(0,0,0,0.07);
+  --shadow-inset:  inset 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-float:  0 6px 24px rgba(0,0,0,0.10);
+
+  --glow: 0 0 0 2px var(--accent), 0 4px 16px rgba(156,34,21,0.20);
+}
+
+/* =====================================================================
+   CLEAN · ÍNDIGO — cool white, indigo accent
+   ===================================================================== */
+:root[data-theme="clean-frio"] {
+  --bg: #f3f7fb; --bg-2: #e6edf6; --panel: #ffffff; --panel-2: #edf2f9;
+  --ink: #1a2640; --text: #1a2640; --accent: #2f54a8; --accent-2: #6c3aed; --danger: #c0392b;
+  --muted: rgba(26,38,64,0.50); --border: rgba(26,38,64,0.15); --border-soft: rgba(26,38,64,0.08);
+  --font-title: "AFC Title", Georgia, serif; --font-hand: "Caudex", Georgia, serif; --font-body: "Caudex", Georgia, serif;
+  --frame-radius: 10px; --panel-blur: 0px; --shadow-hard: 0 2px 8px rgba(0,0,0,0.08); --texture: none;
+  --shadow-raised: 0 1px 4px rgba(0,0,0,0.07);
+  --shadow-inset:  inset 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-float:  0 6px 24px rgba(0,0,0,0.10);
+  --glow: 0 0 0 2px var(--accent), 0 4px 16px rgba(47,84,168,0.22);
+}
+
+/* =====================================================================
+   CLEAN · BOSQUE — warm cream, forest green accent
+   ===================================================================== */
+:root[data-theme="clean-tierra"] {
+  --bg: #f0ebe0; --bg-2: #e2d9c8; --panel: #faf6ee; --panel-2: #ece5d6;
+  --ink: #1e1607; --text: #1e1607; --accent: #2e6b42; --accent-2: #b08228; --danger: #c0392b;
+  --muted: rgba(30,22,7,0.50); --border: rgba(30,22,7,0.15); --border-soft: rgba(30,22,7,0.08);
+  --font-title: "AFC Title", Georgia, serif; --font-hand: "Caudex", Georgia, serif; --font-body: "Caudex", Georgia, serif;
+  --frame-radius: 10px; --panel-blur: 0px; --shadow-hard: 0 2px 8px rgba(0,0,0,0.08); --texture: none;
+  --shadow-raised: 0 1px 4px rgba(0,0,0,0.07);
+  --shadow-inset:  inset 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-float:  0 6px 24px rgba(0,0,0,0.10);
+  --glow: 0 0 0 2px var(--accent), 0 4px 16px rgba(46,107,66,0.22);
+}
+
+/* =====================================================================
+   CLEAN · NOCHE — dark paper, golden accent
+   ===================================================================== */
+:root[data-theme="clean-noche"] {
+  --bg: #131720; --bg-2: #0d1018; --panel: #1e2432; --panel-2: #182030;
+  --ink: #dde2ec; --text: #dde2ec; --accent: #e8c06a; --accent-2: #c47a35; --danger: #e07070;
+  --muted: rgba(221,226,236,0.50); --border: rgba(221,226,236,0.13); --border-soft: rgba(221,226,236,0.07);
+  --font-title: "AFC Title", Georgia, serif; --font-hand: "Caudex", Georgia, serif; --font-body: "Caudex", Georgia, serif;
+  --frame-radius: 10px; --panel-blur: 0px; --shadow-hard: 0 2px 12px rgba(0,0,0,0.50); --texture: none;
+  --shadow-raised: 0 2px 8px rgba(0,0,0,0.40);
+  --shadow-inset:  inset 0 1px 4px rgba(0,0,0,0.50);
+  --shadow-float:  0 8px 28px rgba(0,0,0,0.55);
+  --glow: 0 0 0 2px var(--accent), 0 4px 18px rgba(232,192,106,0.30);
+}
+
+/* =====================================================================
+   CLEAN · CONTRASTE — pure white, maximum contrast
+   ===================================================================== */
+:root[data-theme="clean-alto"] {
+  --bg: #f6f6f6; --bg-2: #ebebeb; --panel: #ffffff; --panel-2: #f2f2f2;
+  --ink: #060606; --text: #060606; --accent: #b50000; --accent-2: #c97a00; --danger: #b50000;
+  --muted: rgba(6,6,6,0.55); --border: rgba(6,6,6,0.24); --border-soft: rgba(6,6,6,0.13);
+  --font-title: "AFC Title", Georgia, serif; --font-hand: "Caudex", Georgia, serif; --font-body: "Caudex", Georgia, serif;
+  /* Max-contrast/accessibility theme: no wobble, sharpest possible edges. */
+  --wobble: none;
+  --frame-radius: 10px; --panel-blur: 0px; --shadow-hard: 0 2px 8px rgba(0,0,0,0.12); --texture: none;
+  --shadow-raised: 0 1px 5px rgba(0,0,0,0.10);
+  --shadow-inset:  inset 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-float:  0 6px 24px rgba(0,0,0,0.14);
+  --glow: 0 0 0 2px var(--accent), 0 4px 16px rgba(181,0,0,0.22);
+}

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RpgSheet.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b2c2562a9e6a1d19abfb5d433883e276e7aebf52")]
 [assembly: System.Reflection.AssemblyProductAttribute("RpgSheet.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RpgSheet.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

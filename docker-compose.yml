@@ -2,7 +2,7 @@
 # docker-compose.yml
 # Orchestrates the RPG Character Sheet stack for local LAN deployment.
 #   backend  : .NET 8 REST API, SQLite file on the `rpgdata` named volume.
-#   frontend : nginx serving the SPA and proxying /api -> backend.
+#   frontend : nginx serving the built React SPA (frontend-react) and proxying /api -> backend.
 # Note: SQLite is file-based, so there is no separate DB *server* container;
 # the DB lives on a volume mounted into the backend (see plan / README).
 # Bring up:  docker compose up --build
@@ -21,7 +21,7 @@ services:
       - "8080:8080"   # direct API access (LAN + debugging)
 
   frontend:
-    build: ./frontend
+    build: ./frontend-react
     container_name: rpg-frontend
     restart: unless-stopped
     depends_on:
