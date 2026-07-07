@@ -292,7 +292,7 @@ export const PALETTES = Object.freeze({
   sangre:  { "--accent": "#9c2316", "--accent-2": "#b5662b" },
   bosque:  { "--accent": "#3f6b32", "--accent-2": "#8a7a2c" },
   real:    { "--accent": "#284a86", "--accent-2": "#b08a2c" },
-  cristal: { "--accent": "#22d3ee", "--accent-2": "#a855f7" },   // neon (suits Liquid)
+  cristal: { "--accent": "#22d3ee", "--accent-2": "#a855f7" },   // neon cian + violeta
 });
 
 // Mutable shared runtime state. Views read/write here.
